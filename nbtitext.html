@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBTI 网民人格测试</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 首页样式 */
+        .home-page {
+            text-align: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .main-title {
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 900;
+            letter-spacing: -0.05em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff006e 0%, #8338ec 50%, #3a86ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 60px rgba(255, 0, 110, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: #888;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: #ff006e;
+            margin-bottom: 60px;
+            font-style: italic;
+            border-left: 3px solid #ff006e;
+            padding-left: 20px;
+            text-align: left;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 60px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .dimension-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: left;
+            transition: all 0.3s;
+        }
+        
+        .dimension-card:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255, 0, 110, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .dim-letters {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -0.05em;
+        }
+        
+        .dim-n { color: #ff006e; }
+        .dim-b { color: #8338ec; }
+        .dim-t { color: #3a86ff; }
+        .dim-i { color: #06ffa5; }
+        .dim-x { color: #ffbe0b; }
+        .dim-y { color: #fb5607; }
+        .dim-a { color: #8338ec; }
+        .dim-s { color: #ff006e; }
+        
+        .dim-full {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+        
+        .dim-desc {
+            font-size: 0.85rem;
+            color: #999;
+            line-height: 1.5;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            box-shadow: 0 10px 40px rgba(255, 0, 110, 0.3);
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 60px rgba(255, 0, 110, 0.5);
+        }
+        
+        /* 测试页面样式 */
+        .test-page {
+            display: none;
+            padding: 40px 20px;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff006e, #8338ec);
+            transition: width 0.3s;
+        }
+        
+        .question-number {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option-btn {
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 25px 30px;
+            font-size: 1.1rem;
+            text-align: left;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.5;
+        }
+        
+        .option-btn:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255, 0, 110, 0.5);
+            transform: translateX(10px);
+        }
+        
+        .option-btn.selected {
+            background: rgba(255, 0, 110, 0.2);
+            border-color: #ff006e;
+        }
+        
+        .option-c {
+            color: #666;
+            font-style: italic;
+        }
+        
+        /* 结果页面样式 */
+        .result-page {
+            display: none;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        .result-type {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -0.03em;
+        }
+        
+        .result-name {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: #ff006e;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+        
+        .result-desc {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+        
+        .result-desc h3 {
+            color: #ff006e;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .dimensions-breakdown {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+        
+        @media (max-width: 600px) {
+            .dimensions-grid, .dimensions-breakdown {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .breakdown-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+        }
+        
+        .breakdown-label {
+            font-size: 0.85rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+        
+        .breakdown-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .restart-btn {
+            background: transparent;
+            color: #ff006e;
+            border: 2px solid #ff006e;
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 40px;
+        }
+        
+        .restart-btn:hover {
+            background: #ff006e;
+            color: white;
+        }
+        
+        .tie-breaker-notice {
+            background: rgba(255, 0, 110, 0.1);
+            border: 1px solid rgba(255, 0, 110, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: #ff006e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div class="home-page" id="homePage">
+            <h1 class="main-title">NBTI</h1>
+            <p class="subtitle">网民人格测试</p>
+            <p class="tagline">具象已经过时，抽象的时代来了！</p>
+            
+            <div class="dimensions-grid">
+                <div class="dimension-card">
+                    <div class="dim-full">维度一 · 信息进食</div>
+                    <div class="dim-letters"><span class="dim-n">N</span>ibble - <span class="dim-b">B</span>inge</div>
+                    <div class="dim-desc">啃食型：碎片化摄入，快速咀嚼快速遗忘，享受信息饱腹感<br>暴食型：深度沉浸，追求信息过载的快感，容易陷入 rabbit hole</div>
+                </div>
+                
+                <div class="dimension-card">
+                    <div class="dim-full">维度二 · 观点输出</div>
+                    <div class="dim-letters"><span class="dim-t">T</span>rigger - <span class="dim-i">I</span>nvis</div>
+                    <div class="dim-desc">引战型：发言就是为了被看见，享受对线快感，"我就是来吵架的"<br>潜水型：只看不发，点赞就是最大表态，公开场合永远"已阅"</div>
+                </div>
+                
+                <div class="dimension-card">
+                    <div class="dim-full">维度三 · 身份建构</div>
+                    <div class="dim-letters">Xerox - <span class="dim-y">Y</span>ardstick</div>
+                    <div class="dim-desc">复印型：人格是拼贴画，随热点更新，"我是谁取决于现在流行什么"<br>标尺型：有自洽的互联网人设，十年不换ID，"我从2015年就是这个态度"</div>
+                </div>
+                
+                <div class="dimension-card">
+                    <div class="dim-full">维度四 · 上网目的</div>
+                    <div class="dim-letters"><span class="dim-a">A</span>lly - <span class="dim-s">S</span>olo</div>
+                    <div class="dim-desc">结盟型：上网是为了找到同类，站队先于思考，"自己人"是最高评价<br>独狼型：上网是为了确认自己是对的，孤独是勋章，被拉黑是荣誉</div>
+                </div>
+            </div>
+            
+            <button class="start-btn" onclick="startTest()">开始测试</button>
+        </div>
+        
+        <!-- 测试页面 -->
+        <div class="test-page" id="testPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-number" id="questionNumber">问题 1/20</div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+        
+        <!-- 结果页面 -->
+        <div class="result-page" id="resultPage">
+            <div class="result-type" id="resultType"></div>
+            <div class="result-name" id="resultName"></div>
+            
+            <div id="tieBreakerSection" style="display: none;">
+                <div class="tie-breaker-notice">
+                    检测到维度平局，需要附加题来确认...
+                </div>
+            </div>
+            
+            <div class="result-desc" id="resultDesc"></div>
+            
+            <div class="dimensions-breakdown" id="dimensionsBreakdown"></div>
+            
+            <button class="restart-btn" onclick="restartTest()">再测一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据（已打乱顺序，隐藏维度）
+        const questions = [
+            // 原Q1 -> 维度一
+            {
+                text: "你发现自己不知不觉刷了半小时手机，通常是因为？",
+                options: [
+                    { text: "从一个热搜跳到另一个，从评论区跳转到相关视频，像自动导航", dim: 0, side: 'N' },
+                    { text: "本来只想查一个资料，结果顺着引用链接越挖越深", dim: 0, side: 'B' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q5 -> 维度一
+            {
+                text: "朋友推荐你一部剧/一本书/一个游戏，你的第一反应是？",
+                options: [
+                    { text: "先去短视频平台看解说/切片，3分钟了解全部，然后再说", dim: 0, side: 'N' },
+                    { text: "开始看原片/读原文/玩原版，拒绝任何剧透，追求完整体验", dim: 0, side: 'B' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q2 -> 维度一
+            {
+                text: "你收藏夹里的内容，后来？",
+                options: [
+                    { text: "吃灰，但收藏那一刻美甚", dim: 0, side: 'N' },
+                    { text: "会专门找时间消化", dim: 0, side: 'B' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q3 -> 维度一
+            {
+                text: "你更享受哪种状态？",
+                options: [
+                    { text: "同时开五个标签页，每个看30秒，感觉\"我什么都知道了\"", dim: 0, side: 'N' },
+                    { text: "一个视频/一篇文章看到底，哪怕看到凌晨三点", dim: 0, side: 'B' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q4 -> 维度一
+            {
+                text: "关于\"电子榨菜\"？",
+                options: [
+                    { text: "没短视频吃不下，吃完也不记得看了啥", dim: 0, side: 'N' },
+                    { text: "\"榨菜\"要选那种能当正菜吃的纪录片/长视频", dim: 0, side: 'B' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q6 -> 维度二
+            {
+                text: "看到一条让你血压升高的评论，你会？",
+                options: [
+                    { text: "立刻打字，发出去那一刻比爽文还爽", dim: 1, side: 'T' },
+                    { text: "私下恶心之，或者用手这么一点，叭就给你举报。但我自己不发言", dim: 1, side: 'I' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q7 -> 维度二
+            {
+                text: "你的社交平台主页，通常？",
+                options: [
+                    { text: "净是转发、评论、或者对线记录……", dim: 1, side: 'T' },
+                    { text: "一片空白，或者只有系统自动生成的内容", dim: 1, side: 'I' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q8 -> 维度二
+            {
+                text: "你发一条动态后，会？",
+                options: [
+                    { text: "反复刷新看回复，有人回复就兴奋", dim: 1, side: 'T' },
+                    { text: "过几天才想起来回看，或者根本忘了", dim: 1, side: 'I' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q9 -> 维度二
+            {
+                text: "有人回复你：\"你说得不对\"，你的第一反应是？",
+                options: [
+                    { text: "太好了，来活了！", dim: 1, side: 'T' },
+                    { text: "烦死了……", dim: 1, side: 'I' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q10 -> 维度二
+            {
+                text: "你更认同哪种上网体验？",
+                options: [
+                    { text: "被几百人围攻也比没人理强", dim: 1, side: 'T' },
+                    { text: "没人注意我才好", dim: 1, side: 'I' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q11 -> 维度三
+            {
+                text: "你的头像/ID/简介，最近一年？",
+                options: [
+                    { text: "换了5次以上，紧跟每一个热点梗", dim: 2, side: 'X' },
+                    { text: "三年没变", dim: 2, side: 'Y' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q12 -> 维度三
+            {
+                text: "有人问你\"你喜欢什么\"，你的回答通常？",
+                options: [
+                    { text: "取决于最近我在混哪个圈，现在可能是A，下个月是B", dim: 2, side: 'X' },
+                    { text: "向来都是同一个答案，能聊三小时", dim: 2, side: 'Y' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q13 -> 维度三
+            {
+                text: "你加入一个新群，会？",
+                options: [
+                    { text: "积极融入", dim: 2, side: 'X' },
+                    { text: "先藏着", dim: 2, side: 'Y' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q14 -> 维度三
+            {
+                text: "你的\"互联网人格\"更像？",
+                options: [
+                    { text: "变色龙，今天左翼明天右翼，全看氛围", dim: 2, side: 'X' },
+                    { text: "化石", dim: 2, side: 'Y' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q15 -> 维度三
+            {
+                text: "如果明天你用的平台倒闭了，你会？",
+                options: [
+                    { text: "去下一个平台，重新开始，反正人设本来就是临时的", dim: 2, side: 'X' },
+                    { text: "感觉一部分自己死了，找数据备份，重建原样", dim: 2, side: 'Y' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q16 -> 维度四
+            {
+                text: "你打开社交媒体，最根本的驱动力是？",
+                options: [
+                    { text: "看看朋友们在聊什么，找到今天的话题和节奏", dim: 3, side: 'A' },
+                    { text: "随便看看，但经常因为某个观点不对而停下来", dim: 3, side: 'S' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q17 -> 维度四
+            {
+                text: "你更讨厌哪种人？",
+                options: [
+                    { text: "异端——跟我观点不同还跟我混同一个圈的", dim: 3, side: 'A' },
+                    { text: "庸众——那些只会附和、没有独立思考的人", dim: 3, side: 'S' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q18 -> 维度四
+            {
+                text: "你的互联网社交图谱，更像？",
+                options: [
+                    { text: "蜘蛛网，我在中心，连接着各种\"自己人\"", dim: 3, side: 'A' },
+                    { text: "孤岛，偶尔有船只路过，但 nobody stays", dim: 3, side: 'S' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q19 -> 维度四
+            {
+                text: "被人拉黑/踢出群，你的感受是？",
+                options: [
+                    { text: "愤怒，想开小号回去骂", dim: 3, side: 'A' },
+                    { text: "哈哈，他们怕了", dim: 3, side: 'S' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            },
+            // 原Q20 -> 维度四
+            {
+                text: "如果必须在以下两种名声中选一个？",
+                options: [
+                    { text: "\"那个圈子的核心人物，大家都听他的\"", dim: 3, side: 'A' },
+                    { text: "\"那个怪人，但没人能否认他很有想法\"", dim: 3, side: 'S' },
+                    { text: "我不知道，我不上网", dim: -1, side: 'C' }
+                ]
+            }
+        ];
+
+        // 迫选题（附加题）
+        const tieBreakers = {
+            0: {
+                text: "附加题：你必须删除一个软件，你删什么？",
+                options: [
+                    { text: "抖音类（短视频/信息流）", side: 'N' },
+                    { text: "知乎类（长文/深度内容）", side: 'B' }
+                ]
+            },
+            1: {
+                text: "附加题：如果上网的体验变成以下两种之一，你选：",
+                options: [
+                    { text: "所有人都能看到你的发言，但你必须一直发言", side: 'T' },
+                    { text: "没人知道你是谁，你也永远无法回复任何人", side: 'I' }
+                ]
+            },
+            2: {
+                text: "附加题：你的互联网身份：",
+                options: [
+                    { text: "常搞大改革（换ID/换风格/换圈子）", side: 'X' },
+                    { text: "就这么呆着吧（保持原样）", side: 'Y' }
+                ]
+            },
+            3: {
+                text: "附加题：一场你参与的讨论，哪种结局让你更满足：",
+                options: [
+                    { text: "原本陌生的人因为这次对话变成了\"我们\"，约定下次再聊", side: 'A' },
+                    { text: "所有人都沉默了，但你确信自己的逻辑无懈可击", side: 'S' }
+                ]
+            }
+        };
+
+        // 人格描述
+        const personalities = {
+            'NTXA': {
+                name: '梗小鬼',
+                desc: `<h3>类型特点：信息蝗虫，过境不留痕</h3>
+                <p>你的大脑是热搜的跑马场，观点是租来的共享单车，骑完就扔。你收藏夹里躺着300篇"深度好文"，像博物馆里的木乃伊——保存完好，从未开封。你的互联网人格是<strong>实时生成的幻觉</strong>，今天信这个，明天骂这个，后天"我早说过了"。</p>
+                <p>你不需要营养，你需要的是<strong>咀嚼的快感</strong>。信息饱腹感是一种玄学：明明胃里空空，但嘴停不下来。被指出双标时，你的防御机制是"那咋了"——三个字，终结所有对话，也终结所有思考。</p>`
+            },
+            'NTXS': {
+                name: '热搜战士',
+                desc: `<h3>类型特点：事件打卡型人格，在场即正义</h3>
+                <p>你熬夜追完八小时直播切片，不是为了理解，是为了<strong>发那条"我来说句公道话"</strong>。你的深度是二倍速的，你的思考是倍速播放的，你的存在感是弹幕密度的函数。</p>
+                <p>热搜是你的日程表，评论区是你的健身房。你需要信息过载的呕吐感，吐完再饿，饿了再吐，循环往复。事件降温时你的热情同步降温，像候鸟寻找下一个热点湿地。你的互联网人格是一个<strong>永远在线的状态栏</strong>，显示"正在关注"，但从不显示"已经理解"。</p>`
+            },
+            'NTYA': {
+                name: '键政小鬼',
+                desc: `<h3>类型特点：立场游牧民，真诚的墙头草</h3>
+                <p>你的意识形态是季度更新的，像软件补丁，修复了"上周信错了"的bug。键政只是你的一个皮肤，你也可能在饭圈搞阶级分析，在游戏群聊地缘政治。<strong>参与感是你的刚需</strong>，立场是你的快消品。</p>
+                <p>你在A平台左翼，B平台加速，C平台"其实我是保守派"——每次切换都真心实意，每次真心都保质期72小时。被质问时你的标准回复是"你理解错了/我在反讽/当时语境不同"，三连combo，无懈可击。</p>`
+            },
+            'NTYS': {
+                name: '战狼',
+                desc: `<h3>类型特点：碎片化傲慢的集大成者</h3>
+                <p>你在短视频评论区写小作文，300字，5个错别字，3个感叹号，核心思想："你们都不懂"。你的信息摄入是拼多多的，但你的傲慢是奢侈品的。学习意味着承认无知，而你<strong>起点就是全知</strong>。</p>
+                <p>"懂得都懂"是你的座右铭，其实没人懂，包括你自己。被拉黑时你截图保存，标注"他们怕了"，收入荣誉墙。你的互联网人格是一座<strong>漂流孤岛</strong>，一边宣布不需要陆地，一边偷偷测量离岸距离。</p>`
+            },
+            'NIXA': {
+                name: '老鼠人',
+                desc: `<h3>类型特点：下水道居民，信息的幽灵消费者</h3>
+                <p>你同时是100个群的成员，发言记录为0，像数字时代的透明人。点赞是你的脚印，收藏是你的巢穴，但你从不留下指纹。你在私聊窗口异常活跃，那是你的<strong>下水道王国</strong>；公开场合是你的辐射区，避之不及。</p>
+                <p>你的身份是借来的戏服，今天用这个梗笑，明天用那个圈哭，都是<strong>情绪租赁</strong>，从不购买。你目睹了一切，参与了nothing，并为此感到<strong>诡异的轻松</strong>。被@时产生生理性恐慌，像老鼠被手电筒照到。</p>`
+            },
+            'NIXS': {
+                name: '网民（基本盘）',
+                desc: `<h3>类型特点：互联网的本底辐射，沉默的绝大多数</h3>
+                <p>你是统计学意义上的"正常人"——如果互联网有正常的话。你知道发言的风险收益比，选择了<strong>确定的那一边：沉默</strong>。你能准确复述各个圈子的黑话和规矩，但从不亲自下场，像<strong>资深观众</strong>。</p>
+                <p>你的模糊是一种生存策略，让你自由穿梭于不同语境，像水一样没有形状，也因此无处不在。"我觉得你说得对"——你对所有人说，对no one负责。你是平台的理想用户，<strong>不被注意，但不可或缺</strong>。</p>`
+            },
+            'NIYA': {
+                name: '圈子人',
+                desc: `<h3>类型特点：长期潜伏的资历囤积者</h3>
+                <p>你在冷门贴吧签到2000天，等级封顶，发言10条。你的沉默不是害羞，是<strong>等级压制</strong>——在你们的规矩里，新人应该闭嘴。你的ID是化石，黑话是方言，"入坑时间"是硬通货。</p>
+                <p>你等待被认可，等待"大佬"的认证，等待从潜水员变成发言者的那个<strong>仪式性时刻</strong>。私聊里你是话痨，公开场合你是佛像，这种反差是你的<strong>身份延迟满足策略</strong>。新世界的门票，你用旧货币购买。</p>`
+            },
+            'NIYS': {
+                name: '隐士',
+                desc: `<h3>类型特点：深度潜水员，深到别人以为海里没人</h3>
+                <p>你看得懂所有黑话，但选择不用；知道所有规矩，但选择不守。你的固定ID是一种<strong>反讽的存在</strong>，证明你不需要被识别。你的长期沉默是一种更响亮的宣言，虽然没人听见。</p>
+                <p>你被拉黑时不会愤怒，只会觉得"终于"——你一直在外部，等待被确认异类身份。朋友以为你不上网，其实你比他们都懂，只是<strong>懂的方式是拒绝展示</strong>。你是数字时代的否定神学，通过不存在来证明存在。</p>`
+            },
+            'BTXA': {
+                name: '输出狂',
+                desc: `<h3>类型特点：输出型人格</h3>
+                <p>你会为了一条评论看完三小时听证会录像，不是为了理解，是为了<strong>说完那句"我来说两句"</strong>。你的 binge 是有目的的：输入是为了输出，输出是为了被看见。闭环之外的世界？那是<strong>未定义变量</strong>。</p>
+                <p>你的身份随学习材料流动，今天用福柯分析综艺，明天用经济学解构恋爱。评论区出现"太长不看"时，你产生<strong>被误解的快感</strong>——这正是你期待的反应。你的互联网人格是一个<strong>输入-处理-输出的永动机</strong>，没有散热口。</p>`
+            },
+            'BTXS': {
+                name: '锐评家',
+                desc: `<h3>类型特点：职业批评者，孤独的狙击手</h3>
+                <p>你的深度是你的武器，你的孤独是你的瞄准镜。你会研究不关心的领域，只为在早晨精准击中某个陌生人的逻辑漏洞。你享受"众人皆醉我独醒"的位置，且<strong>真的做了功课</strong>——这是最危险的部分。</p>
+                <p>被围攻是你的1vN舞台，被拉黑是"他们怕了"的证据。你会主动寻找"值得批评"的对象，像<strong>狙击手寻找目标</strong>。你的互联网人格是一场永不结束的独舞，观众是敌人，也是唯一的观众。</p>`
+            },
+            'BTYA': {
+                name: '老资历',
+                desc: `<h3>类型特点：时间权威型守门人</h3>
+                <p>你的ID是商标，观点是专利，黑话是行业标准。你不仅在场，你是<strong>守门</strong>——用时间门槛筛选新人，用知识深度建立壁垒。看完整个系列，才有资格说"新粉不懂前面的铺垫"。</p>
+                <p>资历即正义，入坑时间即话语权。你等待被请教，享受科普的优越感，像<strong>慈祥的严厉法官</strong>。用"当年"开头所有叙事，形成时间霸权。你是活的历史，也因此被历史困住，新世界的门票，你用旧货币购买。</p>`
+            },
+            'BTYS': {
+                name: '懂王',
+                desc: `<h3>类型特点：知识堡垒的自闭建筑师</h3>
+                <p>你输入，处理，输出，但<strong>不接收反馈</strong>。你的深度是真实的，孤独是选择的，"正确"是绝对的。你花了十年建造知识堡垒，然后宣布与外界的所有桥梁都是陷阱。</p>
+                <p>你渴望认可，但只接受完全认同。质疑是攻击，讨论是降格，被拉黑时的悲壮满足，像<strong>烈士确认牺牲价值</strong>。你的互联网人格是一座从里面锁上的图书馆，你觉得这样更安全。</p>`
+            },
+            'BIXA': {
+                name: '小众哥',
+                desc: `<h3>类型特点：深度品味的游牧表演者</h3>
+                <p>你的深度是真实的，但身份是<strong>借来的戏服</strong>。今天小众音乐专家，明天冷门电影学者，取决于昨晚 binge 了什么。你的潜水是一种品味声明：不说话是因为"说了他们也不懂"，但沉默本身必须被看见。</p>
+                <p>你需要小众来定义自己，因此当小众变大众时，你会迅速撤离，寻找下一个未被发现的洞穴。你在深度和流动之间摇摆，既渴望沉浸，又<strong>拒绝被固定形状</strong>。</p>`
+            },
+            'BIXS': {
+                name: '自嗨王',
+                desc: `<h3>类型特点：完整表达的自闭循环者</h3>
+                <p>你写完3000字影评，设置"仅自己可见"。你的深度真实，表达完整，<strong>观众缺席是故意的</strong>。你建造了完美剧院，然后锁上了所有门，像<strong>数字时代的地下室居民</strong>。</p>
+                <p>binge 是私人仪式，不是为了分享。被看见意味着被误解的风险，你在自己的世界里完成了所有对话。草稿箱里有100篇未发布的长文，你的丰富性不需要外部验证，或者说，<strong>你拒绝验证的风险</strong>。</p>`
+            },
+            'BIYA': {
+                name: '暗桩',
+                desc: `<h3>类型特点：时间投资的潜伏策略家</h3>
+                <p>你签到十年，等级封顶，发言10条。你的沉默是<strong>计算过的投资</strong>：时间换权威，沉默换神秘感。你知道所有历史，掌握所有黑话，但拒绝提前消费，像<strong>耐心的期货交易者</strong>。</p>
+                <p>你在私聊里可能是话痨，但公开场合是佛像——只在被请教时开口，且每次开口都必须有价值。发言后反复刷新，但回复时假装不在意。你在等待"被认出"的那一刻，而<strong>等待本身已成为主要活动</strong>。</p>`
+            },
+            'BIYS': {
+                name: '学者',
+                desc: `<h3>类型特点：田野调查型疏离观察者</h3>
+                <p>你深度沉浸，但拒绝被 immersion 定义；固定身份，但拒绝被 identity 限制；完全孤立，但拒绝被孤独感动。你的互联网人格是一个<strong>黑洞</strong>，存在通过不存在证明。</p>
+                <p>你记录，分析，保持距离。被拉黑时写进笔记，作为"样本行为"的一种。朋友以为你在研究互联网，其实你在研究人类，或者说，<strong>研究"研究"本身</strong>。最清醒的观察者，也因此无法享受任何表演——包括自己的。</p>`
+            },
+            '????': {
+                name: '并非网民',
+                desc: `<h3>可能亚型：</h3>
+                <p><strong>真·离线者</strong>：确实不上网，这个测试是你十年来的第一次"上网"</p>
+                <p><strong>元·反讽者</strong>：用全选C来嘲讽整个测试逻辑，你的"并非网民"是最网民的行为</p>
+                <p><strong>新·进化者</strong>：你的互联网使用方式超出了当前维度的描述能力</p>
+                <p>你是系统的盲区，统计的误差，16型之外的第17型——<strong>缺席的在场</strong>。</p>`
+            }
+        };
+
+        // 维度描述
+        const dimensionDescs = {
+            'N': '啃食型（Nibble）—— 碎片化摄入，快速咀嚼快速遗忘，享受信息饱腹感',
+            'B': '暴食型（Binge）—— 深度沉浸，追求信息过载的快感，容易陷入 rabbit hole',
+            'T': '引战型（Trigger）—— 发言就是为了被看见，享受对线快感',
+            'I': '潜水型（Invis）—— 只看不发，点赞就是最大表态',
+            'X': '复印型（Xerox）—— 人格是拼贴画，随热点更新',
+            'Y': '标尺型（Yardstick）—— 有自洽的互联网人设，十年不换ID',
+            'A': '结盟型（Ally）—— 上网是为了找到同类，站队先于思考',
+            'S': '独狼型（Solo）—— 上网是为了确认自己是对的，孤独是勋章'
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+        let cCount = 0;
+        let scores = [[0, 0], [0, 0], [0, 0], [0, 0]]; // [N,B], [T,I], [X,Y], [A,S]
+        let tieDimensions = [];
+
+        function startTest() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('testPage').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `问题 ${currentQuestion + 1}/20`;
+            document.getElementById('questionText').textContent = q.text;
+            document.getElementById('progressFill').style.width = `${((currentQuestion + 1) / 20) * 100}%`;
+            
+            const optionsHtml = q.options.map((opt, idx) => 
+                `<button class="option-btn ${idx === 2 ? 'option-c' : ''}" onclick="selectOption(${idx})">${opt.text}</button>`
+            ).join('');
+            
+            document.getElementById('optionsContainer').innerHTML = optionsHtml;
+        }
+
+        function selectOption(idx) {
+            const q = questions[currentQuestion];
+            const opt = q.options[idx];
+            
+            answers.push({
+                dim: opt.dim,
+                side: opt.side
+            });
+            
+            if (opt.side === 'C') {
+                cCount++;
+            } else {
+                scores[opt.dim][opt.side === 'N' || opt.side === 'T' || opt.side === 'X' || opt.side === 'A' ? 0 : 1]++;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion < 20) {
+                showQuestion();
+            } else {
+                checkTieBreakers();
+            }
+        }
+
+        function checkTieBreakers() {
+            // 检查平局
+            tieDimensions = [];
+            for (let i = 0; i < 4; i++) {
+                if (scores[i][0] === scores[i][1]) {
+                    tieDimensions.push(i);
+                }
+            }
+            
+            // 如果选了超过10个C，直接判定为并非网民
+            if (cCount > 10) {
+                showResult('????');
+                return;
+            }
+            
+            // 如果有平局，显示附加题
+            if (tieDimensions.length > 0) {
+                showTieBreaker(tieDimensions[0]);
+            } else {
+                calculateResult();
+            }
+        }
+
+        function showTieBreaker(dim) {
+            const tb = tieBreakers[dim];
+            document.getElementById('questionNumber').textContent = '附加题';
+            document.getElementById('questionText').textContent = tb.text;
+            document.getElementById('progressFill').style.width = '100%';
+            
+            const optionsHtml = tb.options.map((opt, idx) => 
+                `<button class="option-btn" onclick="selectTieBreaker(${dim}, '${opt.side}')">${opt.text}</button>`
+            ).join('');
+            
+            document.getElementById('optionsContainer').innerHTML = optionsHtml;
+        }
+
+        function selectTieBreaker(dim, side) {
+            // 更新分数
+            scores[dim][side === 'N' || side === 'T' || side === 'X' || side === 'A' ? 0 : 1]++;
+            
+            // 移除已处理的平局维度
+            tieDimensions.shift();
+            
+            // 检查是否还有平局
+            if (tieDimensions.length > 0) {
+                showTieBreaker(tieDimensions[0]);
+            } else {
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            // 确定每个维度的结果
+            const dimResults = [
+                scores[0][0] > scores[0][1] ? 'N' : 'B',
+                scores[1][0] > scores[1][1] ? 'T' : 'I',
+                scores[2][0] > scores[2][1] ? 'X' : 'Y',
+                scores[3][0] > scores[3][1] ? 'A' : 'S'
+            ];
+            
+            const type = dimResults.join('');
+            showResult(type);
+        }
+
+        function showResult(type) {
+            document.getElementById('testPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            
+            const p = personalities[type];
+            document.getElementById('resultType').textContent = type;
+            document.getElementById('resultName').textContent = p.name;
+            document.getElementById('resultDesc').innerHTML = p.desc;
+            
+            // 显示维度分解（带具体分数）
+            if (type !== '????') {
+                const dimNames = [['N', 'B'], ['T', 'I'], ['X', 'Y'], ['A', 'S']];
+                const dimLabels = ['信息进食', '观点输出', '身份建构', '上网目的'];
+                const dimFullNames = [
+                    ['Nibble 啃食型', 'Binge 暴食型'],
+                    ['Trigger 引战型', 'Invis 潜水型'],
+                    ['Xerox 复印型', 'Yardstick 标尺型'],
+                    ['Ally 结盟型', 'Solo 独狼型']
+                ];
+                
+                let breakdownHtml = '';
+                for (let i = 0; i < 4; i++) {
+                    const total = scores[i][0] + scores[i][1];
+                    const leftPercent = total > 0 ? Math.round((scores[i][0] / total) * 100) : 50;
+                    const rightPercent = 100 - leftPercent;
+                    const winner = scores[i][0] > scores[i][1] ? 0 : 1;
+                    
+                    breakdownHtml += `
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">维度${i+1}：${dimLabels[i]}</div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+                                <span style="color: ${getDimColor(dimNames[i][0])}; font-weight: ${winner === 0 ? '700' : '400'};">
+                                    ${dimNames[i][0]} ${leftPercent}%
+                                </span>
+                                <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${leftPercent}%; height: 100%; background: linear-gradient(90deg, ${getDimColor(dimNames[i][0])}, ${getDimColor(dimNames[i][1])});"></div>
+                                </div>
+                                <span style="color: ${getDimColor(dimNames[i][1])}; font-weight: ${winner === 1 ? '700' : '400'};">
+                                    ${rightPercent}% ${dimNames[i][1]}
+                                </span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: #888;">
+                                ${dimFullNames[i][winner]} — ${dimensionDescs[dimNames[i][winner]].split('——')[1]}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // 添加所有维度含义说明
+                breakdownHtml += `
+                    <div style="grid-column: 1 / -1; margin-top: 20px;">
+                        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 25px; text-align: left;">
+                            <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; color: #ff006e;">四个维度详解</div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; font-size: 0.85rem; line-height: 1.6;">
+                                <div>
+                                    <strong style="color: #ff006e;">Nibble 啃食型</strong> — 碎片化摄入，短视频、热搜、弹幕，快速咀嚼快速遗忘，享受信息饱腹感，哪怕没营养
+                                </div>
+                                <div>
+                                    <strong style="color: #8338ec;">Binge 暴食型</strong> — 深度沉浸，长文、播客、整季剧集，追求信息过载的快感，容易陷入 rabbit hole 到天亮
+                                </div>
+                                <div>
+                                    <strong style="color: #3a86ff;">Trigger 引战型</strong> — 发言就是为了被看见，故意极端、反讽、挑刺，享受对线快感，"我就是来吵架的"
+                                </div>
+                                <div>
+                                    <strong style="color: #06ffa5;">Invis 潜水型</strong> — 只看不发，点赞就是最大表态，在私聊小群吐槽，公开场合永远"已阅"
+                                </div>
+                                <div>
+                                    <strong style="color: #ffbe0b;">Xerox 复印型</strong> — 人格是拼贴画，今天这个梗明天那个圈，签名档、头像、简介随热点更新，"我是谁取决于现在流行什么"
+                                </div>
+                                <div>
+                                    <strong style="color: #fb5607;">Yardstick 标尺型</strong> — 有一套自洽的互联网人设，十年不换ID，固定圈子固定黑话，"我从2015年就是这个态度"
+                                </div>
+                                <div>
+                                    <strong style="color: #8338ec;">Ally 结盟型</strong> — 上网是为了找到同类，认同大于对错，站队先于思考，"自己人"是最高评价
+                                </div>
+                                <div>
+                                    <strong style="color: #ff006e;">Solo 独狼型</strong> — 上网是为了确认自己是对的，孤独是勋章，"众人皆醉我独醒"，被拉黑是荣誉
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('dimensionsBreakdown').innerHTML = breakdownHtml;
+            } else {
+                document.getElementById('dimensionsBreakdown').style.display = 'none';
+            }
+        }
+
+        function getDimColor(dim) {
+            const colors = {
+                'N': '#ff006e', 'B': '#8338ec',
+                'T': '#3a86ff', 'I': '#06ffa5',
+                'X': '#ffbe0b', 'Y': '#fb5607',
+                'A': '#8338ec', 'S': '#ff006e'
+            };
+            return colors[dim] || '#fff';
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            cCount = 0;
+            scores = [[0, 0], [0, 0], [0, 0], [0, 0]];
+            tieDimensions = [];
+            
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
